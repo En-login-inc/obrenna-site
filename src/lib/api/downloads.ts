@@ -1,3 +1,5 @@
+import { latestManifest } from '../releases';
+
 export type DesktopOs = 'Windows' | 'macOS' | 'Linux';
 
 export interface DesktopRelease {
@@ -21,8 +23,11 @@ function osDetailFor(os: string): string {
 }
 
 /**
- * Live release lookup from the control plane. Assets without a published
- * checksum are reported as unavailable rather than shown as downloadable.
+ * Live release lookup from the public releases repo manifest. Resolved
+ * directly server-side via an absolute GitHub fetch — a relative self-fetch
+ * (`/api/...`) fails inside the Cloudflare Worker runtime and would always
+ * render "no release". Assets without a published checksum are reported as
+ * unavailable rather than shown as downloadable.
  */
 export async function getLatestDesktopRelease(): Promise<DesktopRelease> {
   const empty: DesktopRelease = {
@@ -34,11 +39,13 @@ export async function getLatestDesktopRelease(): Promise<DesktopRelease> {
     available: false,
   };
   try {
-    const response = await fetch('/api/releases/desktop/latest', { method: 'GET', headers: { Accept: 'application/json' } });
-    if (!response.ok) return empty;
-    const body = await response.json().catch(() => null);
-    if (!body || typeof body.version !== 'string') return empty;
-    const assets = Array.isArray(body.assets) ? body.assets : [];
+    const body = await latestManifest<{
+      version: string;
+      published_at: string;
+      assets: Array<{ os: string; url: string; checksum_sha256: string }>;
+    }>('desktop-latest.json');
+    if (!body || typeof body.version !== 'string' || !Array.isArray(body.assets)) return empty;
+    const assets = body.assets;
     const published = assets.filter(
       (asset: { url?: unknown; checksum_sha256?: unknown }) =>
         typeof asset.url === 'string' && asset.url.length > 0
