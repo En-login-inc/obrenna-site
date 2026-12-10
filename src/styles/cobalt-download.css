@@ -1,0 +1,486 @@
+/* Cobalt-inspired dark-graphite design system for the Obrenna Download page */
+.cobalt-download {
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-section: clamp(1.75rem, 2vw + 0.85rem, 2.75rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.25rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --container: 1280px;
+  --gutter: 48px;
+
+  --color-paper: oklch(15.5% 0.015 208);
+  --color-paper-2: oklch(18.5% 0.016 208);
+  --color-paper-3: oklch(12.5% 0.014 208);
+  --color-ink: oklch(91% 0.01 198);
+  --color-ink-2: oklch(75% 0.014 200);
+  --color-muted: oklch(60% 0.015 202);
+  --color-rule: oklch(26% 0.018 206);
+  --color-rule-2: oklch(34% 0.02 206);
+
+  --color-graphite-0: oklch(11.5% 0.013 208);
+  --color-graphite: oklch(13.5% 0.014 208);
+  --color-graphite-2: oklch(21.5% 0.018 206);
+  --color-graphite-ink: oklch(92% 0.01 198);
+  --color-graphite-muted: oklch(64% 0.016 202);
+
+  --color-accent: oklch(74% 0.095 194);
+  --color-accent-hover: oklch(79% 0.098 194);
+  --color-accent-2: oklch(78% 0.09 193);
+  --color-accent-wash: oklch(22% 0.032 198);
+  --color-accent-ink: oklch(13% 0.015 208);
+  --color-accent-edge: oklch(48% 0.075 196);
+  --color-focus: var(--color-accent);
+
+  --color-key-face: oklch(23% 0.018 206);
+  --color-key-edge: oklch(11% 0.012 208);
+
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-outlier: var(--font-mono);
+
+  --radius-card: 8px;
+  --radius-input: 6px;
+  --cut: 8px;
+  --cut-l: 16px;
+  --rule-hair: 1px;
+
+  --shadow-panel: 0 1px 0 var(--color-rule), 0 18px 36px -20px oklch(4% 0.01 208 / 0.72);
+  --shadow-key: 0 3px 0 0 var(--color-key-edge), 0 6px 10px -4px oklch(4% 0.01 208 / 0.55), inset 0 1px 0 oklch(100% 0 0 / 0.12);
+  --shadow-key-accent: 0 3px 0 0 var(--color-accent-edge), 0 6px 10px -4px oklch(10% 0.03 198 / 0.65), inset 0 1px 0 oklch(100% 0 0 / 0.35);
+  --shadow-key-press: inset 0 1px 2px oklch(4% 0.01 208 / 0.45);
+  --tracking-display: -0.028em;
+
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  overflow-x: clip;
+}
+
+.cobalt-download .public-header {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-paper) 75%, transparent) 0%, transparent 100%);
+  border-bottom: 0;
+  backdrop-filter: none;
+}
+
+.cobalt-download .c-wrap {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+
+.cobalt-download h1,
+.cobalt-download h2,
+.cobalt-download h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.05;
+  color: var(--color-ink);
+}
+
+.cobalt-download .cut-s { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); }
+.cobalt-download .cut-l { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-panel); }
+
+@supports (corner-shape: bevel) {
+  .cobalt-download .cut-s { border-radius: var(--cut) var(--space-2xs) var(--cut) var(--space-2xs); corner-shape: bevel round bevel round; }
+  .cobalt-download .cut-l { border-radius: var(--cut-l) var(--space-2xs) var(--cut-l) var(--space-2xs); corner-shape: bevel round bevel round; }
+}
+
+.cobalt-download .key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-input);
+  background: var(--color-key-face);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-key);
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.cobalt-download .key:hover { transform: translateY(-1px); }
+.cobalt-download .key:active,
+.cobalt-download .key[aria-selected="true"] {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-key-press);
+  border-color: var(--color-accent);
+  color: var(--color-accent-2);
+}
+.cobalt-download .key--primary { background: var(--color-accent); border-color: var(--color-accent-edge); color: var(--color-accent-ink); box-shadow: var(--shadow-key-accent); }
+.cobalt-download .key--primary:hover { background: var(--color-accent-hover); color: var(--color-accent-ink); }
+.cobalt-download .key--sm { min-height: 34px; padding: 0 var(--space-sm); font-size: var(--text-xs); }
+
+/* Hero + Audience Switcher */
+.cobalt-download .dl-hero {
+  margin-top: -72px;
+  padding-top: calc(48px + 72px);
+  padding-bottom: var(--space-xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background-image: radial-gradient(var(--color-rule) 1px, transparent 1px);
+  background-size: 8px 16px;
+}
+
+.cobalt-download .dl-hero__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.cobalt-download .dl-hero h1 {
+  font-size: clamp(2.4rem, 4vw + 0.5rem, 4.25rem);
+  margin-bottom: var(--space-sm);
+}
+
+.cobalt-download .dl-hero__lead {
+  margin: 0;
+  font-size: var(--text-lead);
+  color: var(--color-ink-2);
+  max-width: 52ch;
+}
+
+.cobalt-download .dl-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  background: var(--color-paper-3);
+}
+
+/* Main workspace */
+.cobalt-download .dl-body {
+  padding-block: var(--space-xl) var(--space-2xl);
+}
+
+/* Visual Architecture Diagrams */
+.cobalt-download .dl-diagram {
+  background: var(--color-graphite);
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.cobalt-download .dl-diagram__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--color-graphite-muted);
+}
+
+.cobalt-download .dl-diagram__head code {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-accent-2);
+}
+
+.cobalt-download .dl-single-box {
+  border: 1.5px dashed var(--color-accent);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  background: var(--color-graphite-0);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.cobalt-download .dl-org-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.75fr 1.05fr;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.cobalt-download .dl-node {
+  padding: var(--space-md);
+  background: var(--color-graphite-2);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-input);
+}
+
+.cobalt-download .dl-node--accent {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+.cobalt-download .dl-node strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  margin-bottom: var(--space-2xs);
+}
+
+.cobalt-download .dl-node span {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  margin-bottom: var(--space-xs);
+}
+
+.cobalt-download .dl-node code {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-accent-2);
+}
+
+.cobalt-download .dl-bridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+.cobalt-download .dl-bridge span {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-graphite-muted);
+}
+
+.cobalt-download .dl-pulse {
+  position: relative;
+  width: 100%;
+  min-width: 110px;
+  height: 4px;
+  background: var(--color-graphite-2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cobalt-download .dl-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 36%;
+  background: var(--color-accent-2);
+  animation: dl-bridge-flow 2s ease-in-out infinite alternate;
+}
+
+@keyframes dl-bridge-flow {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(180%); }
+}
+
+/* Panels & Cards */
+.cobalt-download .dl-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.cobalt-download .dl-card {
+  min-width: 0;
+  background: var(--color-paper-2);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.cobalt-download .dl-card__tag {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-accent-2);
+}
+
+.cobalt-download .dl-card h2 {
+  font-size: var(--text-section);
+}
+
+.cobalt-download .dl-card p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* Override DownloadDesktop island colors inside dark cobalt-download */
+.cobalt-download .os-tabs button {
+  background: var(--color-graphite-0);
+  border-color: var(--color-rule-2);
+  color: var(--color-ink-2);
+}
+.cobalt-download .os-tabs button.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.cobalt-download .download-box {
+  background: var(--color-graphite-0);
+  border-color: var(--color-rule);
+}
+
+/* Terminal pane for Stage 1 IT Admin */
+.cobalt-download .pane {
+  background: var(--color-graphite-0);
+  border-color: var(--color-graphite-2);
+  overflow: hidden;
+}
+.cobalt-download .pane__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-graphite-2);
+}
+.cobalt-download .pane__tabs { display: flex; gap: var(--space-xs); }
+.cobalt-download .pane__tab {
+  padding: var(--space-2xs) var(--space-sm);
+  background: transparent;
+  border: 0;
+  border-radius: var(--space-2xs);
+  color: var(--color-graphite-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.cobalt-download .pane__tab.is-active {
+  background: var(--color-graphite-0);
+  color: var(--color-graphite-ink);
+}
+.cobalt-download .pane__code {
+  margin: 0;
+  padding: var(--space-md);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  overflow-x: auto;
+  color: var(--color-graphite-ink);
+}
+.cobalt-download .pane__code .hl {
+  display: block;
+  color: var(--color-accent-2);
+}
+.cobalt-download .pane__prompt {
+  margin: 0;
+  padding: var(--space-lg);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-graphite-ink);
+}
+
+/* 3-Step Visual Strips */
+.cobalt-download .dl-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.cobalt-download .dl-step {
+  background: var(--color-paper-2);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.cobalt-download .dl-step__num {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-accent-2);
+}
+
+.cobalt-download .dl-step strong {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.cobalt-download .dl-step span {
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+.cobalt-download .dl-milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.cobalt-download .dl-milestones li {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: baseline;
+}
+
+.cobalt-download .dl-milestones code {
+  font-family: var(--font-outlier);
+  color: var(--color-accent-2);
+}
+
+/* Bottom help strip */
+.cobalt-download .dl-help {
+  margin-top: var(--space-xl);
+  padding: var(--space-lg);
+  background: var(--color-graphite);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.cobalt-download .dl-help p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.cobalt-download .dl-help__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 60rem) {
+  .cobalt-download { --gutter: 24px; }
+  .cobalt-download .dl-single-box,
+  .cobalt-download .dl-org-grid,
+  .cobalt-download .dl-grid-2,
+  .cobalt-download .dl-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 40rem) {
+  .cobalt-download { --gutter: 16px; }
+}

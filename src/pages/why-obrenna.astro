@@ -3,12 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PublicHeader from "../components/PublicHeader.astro";
 import PublicFooter from "../components/PublicFooter.astro";
 import PageHero from "../components/PageHero.astro";
-import Eyebrow from "../components/Eyebrow.astro";
 import Logo from "../components/Logo.astro";
 import Icon from "../components/Icon.astro";
 import IconBox from "../components/IconBox.astro";
 import Status from "../components/Status.astro";
-import { routes } from "../lib/routes";
 
 const rows = [
   ["Prompt and output location", "Provider cloud", "Provider cloud", "Your infrastructure"],
@@ -42,16 +40,13 @@ const platformFeatures: Array<[string, string, string, string[]]> = [
     <PublicHeader />
     <main>
       <PageHero
-        eyebrow="WHY OBRENNA"
         title={`Private AI is easy to start.<br /><span>Operating it is the hard part.</span>`}
-        body="Model hosting alone does not give an organization identity, policy, employee access, safe tool controls or a comprehensible operating model. Obrenna does."
       />
 
       <section class="light-section why-section">
         <div class="container">
-          <div class="section-heading split-heading">
-            <div><Eyebrow>THE MISSING LAYER</Eyebrow><h2>Control without making employees carry the complexity.</h2></div>
-            <p>Your team should not need to understand model servers, MCP transport, credential files or schema manifests to use private AI responsibly.</p>
+          <div class="section-heading">
+            <h2>Control without making employees carry the complexity.</h2>
           </div>
           <div class="why-cards">
             <article><span>FOR IT</span><h3>One place to govern</h3><p>See machines, endpoints, services, roles and decisions across the organization.</p></article>
@@ -63,7 +58,7 @@ const platformFeatures: Array<[string, string, string, string[]]> = [
 
       <section class="comparison-section">
         <div class="container">
-          <div class="section-heading centered"><Eyebrow>COMPARE THE OPERATING MODELS</Eyebrow><h2>Private execution and managed governance.</h2></div>
+          <div class="section-heading centered"><h2>Private execution and managed governance.</h2></div>
           <div class="comparison-table">
             <div class="comparison-row comparison-head">
               <span>Capability</span>
@@ -97,7 +92,7 @@ const platformFeatures: Array<[string, string, string, string[]]> = [
 
       <section class="light-section rollout-section">
         <div class="container">
-          <div><Eyebrow>GROW AT YOUR OWN PACE</Eyebrow><h2>Start with one node.<br />Keep the path to scale.</h2></div>
+          <div><h2>Start with one node.<br />Keep the path to scale.</h2></div>
           <div class="rollout-track">
                 {
                 rolloutSteps.map(([n, label]) => (
@@ -115,7 +110,7 @@ const platformFeatures: Array<[string, string, string, string[]]> = [
         <div class="container runtime-grid">
           <div>
             <h2>Your models. Your hardware. One governed service.</h2>
-            <p>The server installs and manages Ollama for you, and serves an OpenAI-compatible gateway to your team — runtime credentials never reach employees or the browser.</p>
+            <p>Obrenna-Server manages Ollama and serves an OpenAI-compatible gateway to your LAN—runtime credentials never reach employees.</p>
             <div class="runtime-logos">
               <span><Icon name="box" size={16} /> Ollama bundled</span>
               <span><Icon name="zap" size={16} /> Your models</span>
@@ -155,17 +150,6 @@ const platformFeatures: Array<[string, string, string, string[]]> = [
               ))
             }
           </div>
-        </div>
-      </section>
-
-      <section class="light-section">
-        <div class="container boundary-banner">
-          <Icon name="shield-check" />
-          <div>
-            <span>THE NON-NEGOTIABLE BOUNDARY</span>
-            <h2>Your prompts, files, model outputs, MCP arguments and tool results remain in your organization's environment by default.</h2>
-          </div>
-          <a class="button button-dark" href={routes.privacy}>Review the data model <Icon name="arrow-right" /></a>
         </div>
       </section>
     </main>

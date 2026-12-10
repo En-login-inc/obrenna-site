@@ -13,22 +13,168 @@ const currentUser = await getAuthenticatedUser(Astro.request);
   <header class="public-header">
     <div class="public-header-inner">
       <Logo />
-      <nav id="public-nav" class="public-nav">
-        {
-          publicNav.map(([label, href]) => (
-            <a href={href} class={path === href ? "active" : ""}>
-              {label}
-            </a>
-          ))
-        }
-      </nav>
-      <div class="header-actions">
-        <a class="button button-small" href={routes.download}>
-          <Icon name="download" size={14} /> Download
-        </a>
-        <a class="button button-ghost button-small" href={routes.signin}>Sign in</a>
+      <div class="site-jump">
+        <button id="site-jump-btn" class="site-jump-btn" type="button" aria-expanded="false" aria-controls="site-jump-menu" aria-label="Jump to a page">
+          <span>Jump to…</span>
+          <span class="site-jump-keys" aria-hidden="true">
+            <kbd>⌘</kbd>
+            <kbd>K</kbd>
+          </span>
+        </button>
+        <div id="site-jump-menu" class="site-jump-menu" hidden>
+          <input id="site-jump-filter" class="site-jump-filter" type="search" placeholder="Filter pages…" autocomplete="off" aria-label="Filter pages" />
+          <div class="site-jump-groups">
+            <div class="site-jump-group">
+              <strong>Product</strong>
+              <a class="site-jump-item" href={routes.features}>Platform</a>
+              <a class="site-jump-item" href={routes.download}>Downloads</a>
+              <a class="site-jump-item" href={routes.privacy}>Data privacy</a>
+            </div>
+            <div class="site-jump-group">
+              <strong>Resources</strong>
+              <a class="site-jump-item" href={routes.docs}>Documentation</a>
+              <a class="site-jump-item" href={`${routes.docs}#install`}>Server setup guide</a>
+              <a class="site-jump-item" href={`${routes.docs}#company-sign-in`}>Company sign-in guide</a>
+            </div>
+            <div class="site-jump-group">
+              <strong>Company</strong>
+              <a class="site-jump-item" href={routes.why}>Why Obrenna</a>
+              <a class="site-jump-item" href={routes.contact}>Contact sales</a>
+              <a class="site-jump-item" href={routes.signin}>Customer sign in</a>
+            </div>
+          </div>
+        </div>
       </div>
-      <MobileNavToggle navId="public-nav" client:load />
+      <div class="header-right">
+        <nav id="public-nav" class="public-nav">
+          {
+            publicNav.map(([label, href]) => (
+              <a href={href} class={path === href ? "active" : ""}>
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="header-actions">
+          <button id="reduce-motion-toggle" class="button button-ghost button-small motion-toggle" type="button" aria-pressed="false">
+            Reduce motion
+          </button>
+          <a class="button button-small" href={routes.download}>
+            <Icon name="download" size={14} /> Download
+          </a>
+          <a class="button button-ghost button-small" href={routes.signin}>Sign in</a>
+        </div>
+        <MobileNavToggle navId="public-nav" client:load />
+      </div>
     </div>
   </header>
 )}
+
+<script>
+  const btn = document.getElementById("reduce-motion-toggle");
+  const getInitialReduced = () => {
+    try {
+      const saved = localStorage.getItem("obrenna-reduce-motion");
+      if (saved === "true") return true;
+      if (saved === "false") return false;
+    } catch {
+      // Ignore storage errors
+    }
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  };
+
+  const applyMotionState = (reduced: boolean) => {
+    document.documentElement.dataset.reduceMotion = reduced ? "true" : "false";
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(reduced));
+      btn.textContent = reduced ? "Motion reduced" : "Reduce motion";
+    }
+    window.dispatchEvent(new CustomEvent("obrenna:motion-change", { detail: { reduced } }));
+  };
+
+  let reduced = getInitialReduced();
+  applyMotionState(reduced);
+
+  btn?.addEventListener("click", () => {
+    reduced = !reduced;
+    try {
+      localStorage.setItem("obrenna-reduce-motion", String(reduced));
+    } catch {
+      // Ignore storage errors
+    }
+    applyMotionState(reduced);
+  });
+
+  // Jump-to anchored dropdown (Cmd/Ctrl+K)
+  const jumpWrap = document.querySelector<HTMLElement>(".site-jump");
+  const jumpBtn = document.getElementById("site-jump-btn");
+  const jumpMenu = document.getElementById("site-jump-menu");
+  const jumpFilter = document.getElementById("site-jump-filter") as HTMLInputElement | null;
+  const jumpGroups = Array.from(document.querySelectorAll<HTMLElement>(".site-jump-group"));
+  const jumpItems = Array.from(document.querySelectorAll<HTMLAnchorElement>(".site-jump-item"));
+
+  const filterJumpItems = (query: string) => {
+    const q = query.trim().toLowerCase();
+    jumpGroups.forEach((group) => {
+      const links = Array.from(group.querySelectorAll<HTMLAnchorElement>(".site-jump-item"));
+      let visibleCount = 0;
+      links.forEach((link) => {
+        const match = !q || (link.textContent || "").toLowerCase().includes(q);
+        link.hidden = !match;
+        if (match) visibleCount += 1;
+      });
+      group.hidden = visibleCount === 0;
+    });
+  };
+
+  const setJumpOpen = (open: boolean) => {
+    if (!jumpMenu || !jumpBtn) return;
+    jumpMenu.hidden = !open;
+    jumpBtn.setAttribute("aria-expanded", String(open));
+    if (open && jumpFilter) {
+      jumpFilter.value = "";
+      filterJumpItems("");
+      requestAnimationFrame(() => jumpFilter.focus());
+    }
+  };
+
+  jumpBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setJumpOpen(Boolean(jumpMenu?.hidden));
+  });
+
+  jumpFilter?.addEventListener("input", () => {
+    filterJumpItems(jumpFilter.value);
+  });
+
+  jumpFilter?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const first = jumpItems.find((item) => !item.hidden);
+      if (first) {
+        e.preventDefault();
+        setJumpOpen(false);
+        window.location.href = first.href;
+      }
+    }
+  });
+
+  jumpItems.forEach((item) => {
+    item.addEventListener("click", () => setJumpOpen(false));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (jumpMenu && !jumpMenu.hidden && jumpWrap && !jumpWrap.contains(e.target as Node)) {
+      setJumpOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      setJumpOpen(Boolean(jumpMenu?.hidden));
+    } else if (e.key === "Escape" && jumpMenu && !jumpMenu.hidden) {
+      setJumpOpen(false);
+      jumpBtn?.focus();
+    }
+  });
+</script>

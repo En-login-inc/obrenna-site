@@ -2,44 +2,64 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PublicHeader from "../components/PublicHeader.astro";
 import PublicFooter from "../components/PublicFooter.astro";
-import PageHero from "../components/PageHero.astro";
-import Eyebrow from "../components/Eyebrow.astro";
-import IconBox from "../components/IconBox.astro";
 import Icon from "../components/Icon.astro";
 import DownloadDesktop from "../components/islands/DownloadDesktop";
+import "../styles/cobalt-download.css";
 import { routes } from "../lib/routes";
-import CopyCodeButton from "../components/islands/CopyCodeButton";
 import { getLatestDesktopRelease, getServerInstallCommands } from "../lib/api/downloads";
 
 const release = await getLatestDesktopRelease();
 const serverInstall = getServerInstallCommands(Astro.url.origin);
+const siteOrigin = Astro.url.origin;
 
-const flowSteps: Array<[string, string]> = [
-  ["download", "Download"],
-  ["package-check", "Install"],
-  ["link-2", "Enter address"],
-  ["fingerprint", "Company sign-in"],
-  ["laptop", "Choose model"],
-];
+const agentIndividualPrompt = `Download and set up Obrenna Desktop on my computer:
+1. Detect my operating system (Windows, macOS, or Linux) and architecture.
+2. Fetch the latest Obrenna Desktop installer and its SHA-256 checksum from ${siteOrigin}/download (or ${siteOrigin}/api/releases/latest).
+3. Verify the SHA-256 checksum before running or installing the package.
+4. Install Obrenna Desktop and check if Ollama is installed locally (if not, ask me whether I want to install Ollama for Qwen4 or use an existing OpenAI-compatible API key).
+5. Launch Obrenna Desktop and confirm it opens cleanly.`;
+
+const agentServerPrompt = `Install and prepare Obrenna-Server on this host machine for my organization:
+1. Detect whether this machine is macOS/Linux or Windows.
+2. Run the official Obrenna-Server installer:
+   - macOS / Linux: ${serverInstall.unix}
+   - Windows (PowerShell): ${serverInstall.windows}
+3. Confirm the LAN gateway is listening on port 8787 and the admin control panel is reachable at http://localhost:8788.
+4. Remind me to open http://localhost:8788 on this machine to create the owner account, allow Qwen4, configure MCP guardrails, and enable Microsoft Entra ID or generate an enrollment code.`;
 ---
 
-<BaseLayout title="Download | Obrenna">
-  <div class="public-page">
+<BaseLayout title="Download | Obrenna" description="Download Obrenna Desktop for an individual machine or deploy Obrenna-Server across your organization.">
+  <div class="public-page cobalt-download">
     <PublicHeader />
     <main>
-      <PageHero
-        eyebrow="DOWNLOAD OBRENNA"
-        title={`Private AI access.<br /><span>Ready for your team.</span>`}
-        body="Choose the employee desktop app or install Obrenna-Server on the private machine that runs your models."
-      />
+      <section class="dl-hero">
+        <div class="c-wrap dl-hero__inner">
+          <div>
+            <h1>Get Obrenna.</h1>
+          </div>
 
-      <section class="download-section">
-        <div class="container">
-          <div class="download-grid">
-            <article class="download-card primary-download">
-              <div class="download-card-head"><IconBox icon="laptop" /><span>FOR EMPLOYEES</span></div>
+          <div class="dl-tabs cut-s" role="tablist" aria-label="Deployment mode">
+            <button class="key dl-tab" role="tab" id="tab-individual" aria-selected="true" aria-controls="panel-individual" type="button">
+              1 For an individual
+            </button>
+            <button class="key dl-tab" role="tab" id="tab-organization" aria-selected="false" aria-controls="panel-organization" type="button">
+              2 For an organization
+            </button>
+            <button class="key dl-tab" role="tab" id="tab-agent" aria-selected="false" aria-controls="panel-agent" type="button">
+              3 Agent setup
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dl-body">
+        <div class="c-wrap">
+          <!-- Panel 1: For an individual -->
+          <div id="panel-individual" role="tabpanel" aria-labelledby="tab-individual">
+            <div class="dl-card cut-l">
+              <span class="dl-card__tag">Standalone Desktop App</span>
               <h2>Obrenna Desktop</h2>
-              <p>Enter your organization's server address, sign in with your company account (Microsoft Entra ID), and pick an approved model. No runtimes, URLs or credentials to configure by hand — or use a one-time enrollment code from your admin.</p>
+              <p>Run against local Ollama or your own API key stored in the OS vault.</p>
               <DownloadDesktop release={release} client:load />
               <div class="download-meta">
                 {release.available ? (
@@ -55,52 +75,141 @@ const flowSteps: Array<[string, string]> = [
                 <p class="install-note">
                   Pilot installers are not code-signed yet. Windows: if SmartScreen appears, choose
                   <b> More info → Run anyway</b>. macOS: right-click the app and choose <b>Open</b> the first time.
-                  Verify the SHA-256 checksum if your policy requires it.
                 </p>
               )}
-            </article>
-            <article class="download-card">
-              <div class="download-card-head"><IconBox icon="server" /><span>FOR IT ADMINISTRATORS</span></div>
-              <h2>Obrenna-Server</h2>
-              <p>Run one command on the computer that hosts your models. It installs everything required, then serves the model gateway to your LAN and a control panel on that computer. Approve models, set guardrails, and let employees connect with their company account — every sign-in is tied to a person you can suspend.</p>
-              <span class="install-label">macOS &amp; Linux</span>
-              <div class="code-line">
-                <code>{serverInstall.unix}</code>
-                <CopyCodeButton text={serverInstall.unix} client:load />
+            </div>
+
+            <div class="dl-steps">
+              <div class="dl-step cut-s">
+                <span class="dl-step__num">01</span>
+                <strong>Install Obrenna Desktop</strong>
+                <span>Download the installer for Windows, macOS, or Linux above.</span>
               </div>
-              <span class="install-label">Windows (PowerShell)</span>
-              <div class="code-line">
-                <code>{serverInstall.windows}</code>
-                <CopyCodeButton text={serverInstall.windows} client:load />
+              <div class="dl-step cut-s">
+                <span class="dl-step__num">02</span>
+                <strong>Connect a model</strong>
+                <span>Use local Ollama on your machine or paste an API key into your OS vault.</span>
               </div>
-              <div class="agent-scope-note">
-                <p>When it finishes, open <code>http://localhost:8788</code> on that computer to create the admin account. Other computers connect to the gateway at <code>http://&lt;host-LAN-IP&gt;:8787</code>; the control panel is not exposed to the network.</p>
+              <div class="dl-step cut-s">
+                <span class="dl-step__num">03</span>
+                <strong>Drop data or open a folder</strong>
+                <span>Create grounded charts and PDFs or switch to Code mode on a local project.</span>
               </div>
-              <a class="button button-dark full-button" href={routes.docs}><Icon name="terminal" size={16} /> View install guide</a>
-              <div class="download-meta vertical">
-                <span><Icon name="check" size={14} /> macOS, Linux and Windows</span>
-                <span><Icon name="check" size={14} /> Installs Python and Ollama if missing</span>
-                <span><Icon name="check" size={14} /> SHA-256 verified download</span>
-              </div>
-            </article>
+            </div>
           </div>
 
-          <div class="install-flow">
-            <div class="flow-header">
-              <div><Eyebrow>EMPLOYEE SETUP</Eyebrow><h2>Five minutes. No infrastructure knowledge.</h2><p>Sign-in happens in the app, with your company's Microsoft Entra login — not on this website.</p></div>
-              <a href={routes.docs}>Installation guide <Icon name="arrow-right" size={14} /></a>
+          <!-- Panel 2: For an organization -->
+          <div id="panel-organization" role="tabpanel" aria-labelledby="tab-organization" hidden>
+            <div class="dl-diagram cut-l">
+              <div class="dl-diagram__head">
+                <span>Two-stage on-premise rollout</span>
+                <code>Stage 1: IT sets up host · Stage 2: Employees install app</code>
+              </div>
+              <div class="dl-org-grid">
+                <div class="dl-node dl-node--accent">
+                  <strong>Stage 1 · On-premise Host</strong>
+                  <span>Obrenna-Server runs Qwen4, guardrails, and the admin panel</span>
+                  <code>Gateway :8787 · Panel :8788</code>
+                </div>
+                <div class="dl-bridge">
+                  <span>Your LAN or VPN</span>
+                  <div class="dl-pulse" aria-hidden="true"></div>
+                  <span>Entra ID or enrollment code</span>
+                </div>
+                <div class="dl-node">
+                  <strong>Stage 2 · Employee Desktops</strong>
+                  <span>Prompts, files, and MCP tool results stay in local SQLite</span>
+                  <code>Zero cloud prompt storage</code>
+                </div>
+              </div>
             </div>
-            <div class="flow-steps">
-              {
-                flowSteps.map(([icon, label], i) => (
-                  <div>
-                    <span>{i + 1}</span>
-                    <Icon name={icon} size={20} />
-                    <b>{label}</b>
-                    {i < 4 && <Icon name="arrow-right" class="flow-arrow" size={16} />}
+
+            <div class="dl-grid-2">
+              <article class="dl-card cut-l">
+                <span class="dl-card__tag">Stage 1 · For IT Administrators</span>
+                <h2>Obrenna-Server</h2>
+                <p>Installs the LAN gateway on port 8787 and the admin panel on localhost:8788.</p>
+
+                <div class="pane cut-s" data-unix={serverInstall.unix} data-windows={serverInstall.windows}>
+                  <div class="pane__bar">
+                    <div class="pane__tabs" role="tablist" aria-label="Server operating system">
+                      <button class="pane__tab is-active" type="button" data-os="unix" aria-selected="true">macOS / Linux</button>
+                      <button class="pane__tab" type="button" data-os="windows" aria-selected="false">Windows</button>
+                    </div>
+                    <button class="key key--sm copy-btn" id="dl-server-copy" type="button" data-copy={serverInstall.unix}>Copy</button>
                   </div>
-                ))
-              }
+                  <pre class="pane__code"><code id="dl-server-cmd">$ {serverInstall.unix}</code>
+<span class="hl">Control panel → http://localhost:8788</span></pre>
+                </div>
+
+                <ul class="dl-milestones">
+                  <li><code>1.</code><span>Open <code>http://localhost:8788</code> on the host to create the owner account.</span></li>
+                  <li><code>2.</code><span>Allow <code>Qwen4</code> and set MCP / Code mode guardrails.</span></li>
+                  <li><code>3.</code><span>Enable Microsoft Entra ID or generate an enrollment code.</span></li>
+                </ul>
+              </article>
+
+              <article class="dl-card cut-l">
+                <span class="dl-card__tag">Stage 2 · For Employees</span>
+                <h2>Obrenna Desktop</h2>
+                <p>Employees connect to your server address and sign in with their company account.</p>
+                <DownloadDesktop release={release} client:load />
+                <ul class="dl-milestones">
+                  <li><code>1.</code><span>Install Obrenna Desktop on employee workstations.</span></li>
+                  <li><code>2.</code><span>Enter <code>http://&lt;host&gt;.local:8787</code> (or LAN IP).</span></li>
+                  <li><code>3.</code><span>Sign in with Entra ID or paste a one-time enrollment code.</span></li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="dl-help cut-l">
+              <div>
+                <strong>Planning hardware or a larger rollout?</strong>
+                <p>Estimate Qwen4 capacity for your concurrent users or review the full server setup guide.</p>
+              </div>
+              <div class="dl-help__actions">
+                <a class="key key--sm" href="/#sizing">Estimate your hardware</a>
+                <a class="key key--sm" href={routes.docs}>Install guide</a>
+                <a class="key key--primary key--sm" href={routes.contact}>Talk to sales</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Agent setup -->
+          <div id="panel-agent" role="tabpanel" aria-labelledby="tab-agent" hidden>
+            <div class="dl-card cut-l">
+              <span class="dl-card__tag">Let your AI assistant install it</span>
+              <h2>Agent setup prompt</h2>
+              <p>Paste into ChatGPT, Claude, or Codex to download, verify, and set up Obrenna.</p>
+
+              <div class="pane cut-s" id="agent-pane" data-individual={agentIndividualPrompt} data-server={agentServerPrompt}>
+                <div class="pane__bar">
+                  <div class="pane__tabs" role="tablist" aria-label="Agent prompt target">
+                    <button class="pane__tab is-active" type="button" data-agent-target="individual" aria-selected="true">Individual desktop</button>
+                    <button class="pane__tab" type="button" data-agent-target="server" aria-selected="false">Organization server</button>
+                  </div>
+                  <button class="key key--primary key--sm" id="dl-agent-copy" type="button" data-copy={agentIndividualPrompt}>Copy prompt</button>
+                </div>
+                <pre class="pane__prompt" id="dl-agent-prompt">{agentIndividualPrompt}</pre>
+              </div>
+            </div>
+
+            <div class="dl-steps">
+              <div class="dl-step cut-s">
+                <span class="dl-step__num">01</span>
+                <strong>Copy the prompt</strong>
+                <span>Pick Individual desktop or Organization server above and click Copy prompt.</span>
+              </div>
+              <div class="dl-step cut-s">
+                <span class="dl-step__num">02</span>
+                <strong>Paste into your AI agent</strong>
+                <span>Works in Claude, ChatGPT, Codex, or any coding agent with shell/download access.</span>
+              </div>
+              <div class="dl-step cut-s">
+                <span class="dl-step__num">03</span>
+                <strong>Review &amp; approve</strong>
+                <span>Confirm the installer and checksum verification steps when your agent prompts you.</span>
+              </div>
             </div>
           </div>
         </div>
@@ -109,3 +218,89 @@ const flowSteps: Array<[string, string]> = [
     <PublicFooter />
   </div>
 </BaseLayout>
+
+<script>
+  const dlTabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".cobalt-download .dl-tab"));
+  const dlPanels = Array.from(document.querySelectorAll<HTMLElement>('.cobalt-download [role="tabpanel"]'));
+
+  const selectMode = (tabId: string) => {
+    dlTabs.forEach((t) => t.setAttribute("aria-selected", String(t.id === tabId)));
+    const target = document.getElementById(tabId)?.getAttribute("aria-controls");
+    dlPanels.forEach((p) => {
+      p.hidden = p.id !== target;
+    });
+  };
+
+  dlTabs.forEach((tab) => {
+    tab.addEventListener("click", () => selectMode(tab.id));
+  });
+
+  const modeParam = new URLSearchParams(window.location.search).get("mode");
+  if (window.location.hash === "#organization" || modeParam === "org") {
+    selectMode("tab-organization");
+  } else if (window.location.hash === "#agent" || modeParam === "agent") {
+    selectMode("tab-agent");
+  }
+
+  // Stage 1 OS command switcher
+  const pane = document.querySelector<HTMLElement>(".cobalt-download #panel-organization .pane");
+  const osTabs = document.querySelectorAll<HTMLButtonElement>(".cobalt-download #panel-organization .pane__tab");
+  const cmdEl = document.getElementById("dl-server-cmd");
+  const copyBtn = document.getElementById("dl-server-copy");
+  const cmds: Record<string, string> = {
+    unix: pane?.dataset.unix || "",
+    windows: pane?.dataset.windows || "",
+  };
+
+  osTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const os = tab.getAttribute("data-os") || "unix";
+      osTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      if (cmdEl && cmds[os]) cmdEl.textContent = `$ ${cmds[os]}`;
+      if (copyBtn && cmds[os]) copyBtn.setAttribute("data-copy", cmds[os]);
+    });
+  });
+
+  // Agent setup prompt switcher
+  const agentPane = document.getElementById("agent-pane");
+  const agentTabs = document.querySelectorAll<HTMLButtonElement>(".cobalt-download #panel-agent .pane__tab");
+  const agentPromptEl = document.getElementById("dl-agent-prompt");
+  const agentCopyBtn = document.getElementById("dl-agent-copy");
+  const agentPrompts: Record<string, string> = {
+    individual: agentPane?.dataset.individual || "",
+    server: agentPane?.dataset.server || "",
+  };
+
+  agentTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-agent-target") || "individual";
+      agentTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      if (agentPromptEl && agentPrompts[target]) agentPromptEl.textContent = agentPrompts[target];
+      if (agentCopyBtn && agentPrompts[target]) agentCopyBtn.setAttribute("data-copy", agentPrompts[target]);
+    });
+  });
+
+  [copyBtn, agentCopyBtn].forEach((btn) => {
+    btn?.addEventListener("click", async () => {
+      const text = btn.getAttribute("data-copy") || "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // Ignore clipboard permission errors
+      }
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => {
+        btn.textContent = prev;
+      }, 1400);
+    });
+  });
+</script>

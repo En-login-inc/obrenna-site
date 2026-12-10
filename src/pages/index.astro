@@ -2,8 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PublicHeader from "../components/PublicHeader.astro";
 import PublicFooter from "../components/PublicFooter.astro";
-import TopologyBackground from "../components/TopologyBackground.astro";
-import Icon from "../components/Icon.astro";
+import "../styles/cobalt-home.css";
 import { routes } from "../lib/routes";
 import { getPortalAccount } from "../lib/portal-account";
 
@@ -11,62 +10,55 @@ const account = await getPortalAccount(Astro.request);
 if (account) {
   return Astro.redirect(routes.download);
 }
-
-const homeLimitations = [
-  "Local MCP executables are trusted software, not sandboxed code.",
-  "Schema approval verifies changes—not tool safety.",
-  "Core security—<i>VPNs, endpoints, backups, patching</i>—remains your responsibility.",
-  "Administrators control retention, telemetry and MCP configuration.",
-];
-
-const homeProof = [
-  { icon: "check", title: "Private by default", body: "No prompt or output storage by default" },
-  { icon: "square", title: "Runs where you work", body: "Use hardware and runtimes you control" },
-  { icon: "circle-dot", title: "Ready for every employee", body: "One governed desktop experience" },
-];
-
-const homePersonas = [
-  {
-    num: "1",
-    title: "For IT",
-    body: "Connect trusted infrastructure, set policies, and understand health without inspecting private work.",
-    label: "Explore platform",
-    href: routes.features,
-  },
-  {
-    num: "2",
-    title: "For builders",
-    body: "Bring in internal models and MCP tools with explicit review and approval points.",
-    label: "Read documentation",
-    href: routes.docs,
-  },
-  {
-    num: "3",
-    title: "For employees",
-    body: "Download the app, enter your server address, sign in with your company account, and use the models your admin approved.",
-    label: "Get the desktop app",
-    href: routes.download,
-  },
-];
 ---
 
 <BaseLayout>
-  <div class="public-page">
+  <div class="public-page cobalt-home">
     <PublicHeader />
-    <main class="home">
-      <section class="home-hero">
-        <TopologyBackground subtle />
-        <div class="home-wrap home-hero-row">
-          <div class="home-hero-copy">
-            <h1>Put private AI<br />to work.</h1>
-            <p>For your organization. On your infrastructure. Models, files and tools stay inside the boundary you already control.</p>
-            <div class="home-hero-actions">
-              <a class="home-btn" href={routes.download}>Download Obrenna</a>
-              <a class="home-btn-ghost" href={routes.contact}>Talk to sales →</a>
+    <main>
+      <section class="hero" title="Click anywhere to grow a code shoot">
+        <canvas id="hero-field" class="field" aria-hidden="true"></canvas>
+        <div class="c-wrap hero__grid">
+          <div class="hero__text">
+            <h1 id="hero-title" aria-label="Put private AI to work.">Put private AI<br />to work.</h1>
+
+            <div class="hero__actions">
+              <a class="key key--primary" href={routes.download}>Download Obrenna</a>
+              <a class="key" href={routes.contact}>Talk to sales</a>
             </div>
+
+            <p class="hero__note">Self-hosted on premise. Zero cloud prompt storage.</p>
           </div>
-          <div class="home-hero-video">
+
+          <aside class="legend hero-hook cut-s" aria-label="Hardware sizing guide">
+            <div class="hero-hook__title">Want local AI hardware, but not sure where to start?</div>
+            <p class="hero-hook__body">Size your on-premise Qwen4 footprint in 10 seconds, or plan a rollout with our team.</p>
+            <a class="hero-hook__link" href="#sizing">Estimate your hardware</a>
+          </aside>
+        </div>
+      </section>
+
+      <section id="workspace" class="live reveal">
+        <div class="c-wrap">
+          <div class="head">
+            <h2>One workspace for your team’s data</h2>
+            <p class="lead">The model emits structured specs; Obrenna renders charts, tables, and PDFs deterministically on employee devices.</p>
+          </div>
+
+          <figure class="console cut-l">
+            <div class="ui__bar" aria-hidden="true">
+              <span class="ui__brand">Obrenna Desktop</span>
+              <div class="ui__tabs">
+                <span class="ui__tab">Chat</span>
+                <span class="ui__tab is-active">Artifacts</span>
+                <span class="ui__tab">MCP</span>
+                <span class="ui__tab">Code</span>
+              </div>
+              <span class="ui__host">acme.local:8787</span>
+            </div>
             <video
+              id="workspace-video"
+              class="ui__video"
               src="/media/hero-demo.mp4"
               poster="/media/hero-demo-poster.jpg"
               autoplay
@@ -75,115 +67,236 @@ const homePersonas = [
               playsinline
               preload="auto"
               aria-label="Obrenna turning a vendor renewals file into a dashboard"
-            />
-          </div>
+            ></video>
+          </figure>
         </div>
       </section>
 
-      <section class="home-proof">
-        <div class="home-proof-row">
-          {homeProof.map((item) => (
-            <div class="home-proof-item">
-              <Icon name={item.icon} size={18} strokeWidth={2.2} />
-              <div>
-                <strong>{item.title}</strong>
-                <small>{item.body}</small>
+      <div class="wire" aria-hidden="true">
+        <canvas id="wire-field"></canvas>
+      </div>
+
+      <section id="does" class="does reveal">
+        <div class="c-wrap">
+          <div class="head">
+            <h2>Four guarantees, one loop</h2>
+            <p class="lead">Ask a question, call internal tools, ship a grounded artifact.</p>
+          </div>
+
+          <div class="tabs cut-s" role="tablist" aria-label="Obrenna guarantees">
+            <button class="key tab" role="tab" id="tab-grounded" aria-selected="true" aria-controls="panel-grounded" type="button">1 Grounded</button>
+            <button class="key tab" role="tab" id="tab-queue" aria-selected="false" aria-controls="panel-queue" type="button">2 Shared box</button>
+            <button class="key tab" role="tab" id="tab-guardrails" aria-selected="false" aria-controls="panel-guardrails" type="button">3 Guardrails</button>
+            <button class="key tab" role="tab" id="tab-boundary" aria-selected="false" aria-controls="panel-boundary" type="button">4 Boundary</button>
+          </div>
+
+          <div class="panels">
+            <!-- Tab 1: Grounded data-to-chart motion graphic -->
+            <div class="panel" role="tabpanel" id="panel-grounded" aria-labelledby="tab-grounded">
+              <div class="mg-grounded cut-l">
+                <div class="mg__bar">
+                  <span>Every chart value traces directly to MCP or file input</span>
+                  <code>48 / 48 matched · 0 invented</code>
+                </div>
+                <div class="mg-grounded__grid">
+                  <div class="mg-grounded__rows">
+                    <button type="button" class="mg-row is-on" data-pair="1"><span>Engineering</span><span>$142k</span></button>
+                    <button type="button" class="mg-row" data-pair="2"><span>Operations</span><span>$96k</span></button>
+                    <button type="button" class="mg-row" data-pair="3"><span>Security</span><span>$64k</span></button>
+                    <button type="button" class="mg-row" data-pair="4"><span>Finance</span><span>$38k</span></button>
+                  </div>
+
+                  <svg class="mg-grounded__svg" viewBox="0 0 150 210" aria-hidden="true">
+                    <path id="gp1" class="mg-wire is-on" d="M 0 26 C 45 26, 45 105, 75 105 C 105 105, 105 26, 150 26" />
+                    <path id="gp2" class="mg-wire" d="M 0 78 C 45 78, 45 105, 75 105 C 105 105, 105 78, 150 78" />
+                    <path id="gp3" class="mg-wire" d="M 0 130 C 45 130, 45 105, 75 105 C 105 105, 105 130, 150 130" />
+                    <path id="gp4" class="mg-wire" d="M 0 182 C 45 182, 45 105, 75 105 C 105 105, 105 182, 150 182" />
+                    <circle class="mg-pulse" r="3.5"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#gp1" /></animateMotion></circle>
+                    <circle class="mg-pulse" r="3"><animateMotion dur="2.6s" begin="0.5s" repeatCount="indefinite"><mpath href="#gp2" /></animateMotion></circle>
+                    <circle class="mg-pulse" r="3"><animateMotion dur="2.8s" begin="1s" repeatCount="indefinite"><mpath href="#gp3" /></animateMotion></circle>
+                    <rect class="mg-gate" x="39" y="88" width="72" height="34" rx="6" />
+                    <text class="mg-gate-label" x="75" y="109">Schema check</text>
+                  </svg>
+
+                  <div class="mg-bars">
+                    <div class="mg-bar-item is-on" data-pair="1">
+                      <div class="mg-bar-meta"><span>Engineering</span><span>$142k</span></div>
+                      <div class="mg-bar-track"><div class="mg-bar-fill mg-bar-fill--1"></div></div>
+                    </div>
+                    <div class="mg-bar-item" data-pair="2">
+                      <div class="mg-bar-meta"><span>Operations</span><span>$96k</span></div>
+                      <div class="mg-bar-track"><div class="mg-bar-fill mg-bar-fill--2"></div></div>
+                    </div>
+                    <div class="mg-bar-item" data-pair="3">
+                      <div class="mg-bar-meta"><span>Security</span><span>$64k</span></div>
+                      <div class="mg-bar-track"><div class="mg-bar-fill mg-bar-fill--3"></div></div>
+                    </div>
+                    <div class="mg-bar-item" data-pair="4">
+                      <div class="mg-bar-meta"><span>Finance</span><span>$38k</span></div>
+                      <div class="mg-bar-track"><div class="mg-bar-fill mg-bar-fill--4"></div></div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
 
-      <section class="home-model home-wrap-section">
-        <div class="home-wrap">
-          <div class="home-model-head">
-            <div class="home-model-head-left">
-              <h2>One experience.<br />A clear boundary.</h2>
-            </div>
-            <p>Governance and model hosting run on your server; the work itself happens on employee devices. Nothing passes through an Obrenna cloud.</p>
-          </div>
-          <div class="home-model-diagram">
-            <div class="home-model-card home-model-control">
-              <span class="home-model-label">YOUR ORGANIZATION</span>
-              <h3>Obrenna-Server</h3>
-              <p>Models, gateway, guardrails, people and the audit log — on a machine you own.</p>
-              <div class="home-model-tags">
-                <span>Models</span><span>Policy</span><span>Audit</span>
+            <!-- Tab 2: Shared box traffic-to-host motion graphic -->
+            <div class="panel" role="tabpanel" id="panel-queue" aria-labelledby="tab-queue" hidden>
+              <div class="mg-queue cut-l" id="mg-queue-box">
+                <div class="mg-queue__head">
+                  <div>
+                    <strong>Interactive chat never stalls behind long background jobs</strong>
+                    <div class="hero__note">Shared gateway queuing into one Local Host running Qwen4</div>
+                  </div>
+                  <button type="button" id="simulate-burst" class="key key--sm">Simulate chat burst</button>
+                </div>
+                <div class="mg-queue__lanes">
+                  <div class="mg-lane">
+                    <span class="mg-lane__name">Chat · Priority 1</span>
+                    <div class="mg-lane__track"><div class="mg-packet"></div></div>
+                    <span class="mg-lane__stat num">0.4 s</span>
+                  </div>
+                  <div class="mg-lane">
+                    <span class="mg-lane__name">MCP + PDF report</span>
+                    <div class="mg-lane__track"><div class="mg-packet mg-packet--2"></div></div>
+                    <span class="mg-lane__stat num">2.1 s</span>
+                  </div>
+                  <div class="mg-lane">
+                    <span class="mg-lane__name">Code mode · Background</span>
+                    <div class="mg-lane__track"><div class="mg-packet mg-packet--code"></div></div>
+                    <span class="mg-lane__stat" id="code-lane-stat">Yields</span>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="home-model-link">
-              <span>Company sign-in or enrollment code</span>
-              <span class="home-model-link-rule"></span>
-              <span>Stays on your LAN or VPN</span>
-            </div>
-            <div class="home-model-card home-model-data">
-              <span class="home-model-label">EMPLOYEE DEVICES</span>
-              <h3>Obrenna Desktop</h3>
-              <p>Prompts, files, MCP tools and their results stay on the devices your team uses.</p>
-              <div class="home-model-tags">
-                <span>Prompts</span><span>Files</span><span>Tools</span>
+
+            <!-- Tab 3: Guardrails Policy Gate motion graphic -->
+            <div class="panel" role="tabpanel" id="panel-guardrails" aria-labelledby="tab-guardrails" hidden>
+              <div class="rp cut-l">
+                <canvas id="rp-field" class="rp__field" aria-hidden="true"></canvas>
+                <div class="rp__inner">
+                  <div class="rp__controls">
+                    <div class="rp__title">
+                      <span>Obrenna-Server policy</span>
+                      <code>localhost:8788</code>
+                    </div>
+                    <label class="rp__field-group">
+                      <span>Code mode</span>
+                      <select id="policy-code" class="cut-s">
+                        <option value="allowed">Allowed</option>
+                        <option value="blocked">Blocked by admin</option>
+                      </select>
+                    </label>
+                    <label class="rp__field-group">
+                      <span>MCP write tools</span>
+                      <select id="policy-mcp" class="cut-s">
+                        <option value="first">Confirm on first use</option>
+                        <option value="every">Confirm on every use</option>
+                      </select>
+                    </label>
+                    <button id="test-policy" class="key key--primary" type="button">Send request</button>
+                  </div>
+
+                  <svg class="rp__svg" viewBox="0 0 260 160" aria-hidden="true">
+                    <path id="rp-in" class="rp__track" d="M 10 80 H 90" />
+                    <path id="rp-ok" class="rp__track-ok" d="M 160 80 C 195 80, 195 40, 250 40" />
+                    <path id="rp-warn" class="rp__track-warn" d="M 160 80 C 195 80, 195 120, 250 120" />
+                    <rect class="rp__box" x="90" y="56" width="70" height="48" rx="6" />
+                    <text class="rp__svg-text" x="125" y="84">Policy Gate</text>
+                    <text class="rp__svg-text" x="220" y="26">ALLOWED</text>
+                    <text class="rp__svg-text" x="215" y="142">BLOCK / ASK</text>
+                    <circle class="rp__dot-ok" r="4"><animateMotion dur="2s" repeatCount="indefinite" path="M 10 80 H 160 C 195 80, 195 40, 250 40" /></circle>
+                    <circle class="rp__dot-warn" r="4"><animateMotion dur="2.6s" begin="0.8s" repeatCount="indefinite" path="M 10 80 H 160 C 195 80, 195 120, 250 120" /></circle>
+                  </svg>
+
+                  <div class="rp__log" aria-live="polite">
+                    <div class="rp__log-head">Audit log</div>
+                    <ul id="policy-log">
+                      <li><code>09:42:18</code> <span>erp.renewals</span> <code class="is-ok">ALLOWED</code></li>
+                      <li><code>09:43:02</code> <span>schema.update</span> <code class="is-warn">APPROVAL REQUIRED</code></li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <section class="home-limits home-wrap-section">
-        <div class="home-wrap home-limits-row">
-          <div class="home-limits-left">
-            <h2>Clear limits. <br />No absolute claims.</h2>
-            <p>Private AI can only be as secure as the systems it runs on. Obrenna provides controls; your organization remains responsible for its environment.</p>
-          </div>
-          <div class="home-limits-right">
-            {homeLimitations.map((x) => (
-              <div>
-                <Icon name="triangle-alert" size={18} strokeWidth={1.6} />
-                <span set:html={x} />
+            <!-- Tab 4: LAN Boundary Perimeter motion graphic -->
+            <div class="panel" role="tabpanel" id="panel-boundary" aria-labelledby="tab-boundary" hidden>
+              <div class="mg-boundary">
+                <div class="mg-lan">
+                  <div class="mg-lan__title">
+                    <strong>Your LAN / VPN boundary</strong>
+                    <span>All prompts, files, models &amp; voice stay inside</span>
+                  </div>
+                  <div class="mg-lan__nodes">
+                    <button type="button" class="mg-node is-on" data-scope="Local SQLite stores prompts, files, and rendered artifacts.">
+                      <strong>Employee Desktops</strong>
+                      <code>SQLite · local only</code>
+                    </button>
+                    <button type="button" class="mg-node" data-scope="Gateway enforces guardrails and logs redacted decisions on your host.">
+                      <strong>Obrenna-Server</strong>
+                      <code>LAN :8787 · guardrails</code>
+                    </button>
+                    <button type="button" class="mg-node" data-scope="Qwen4 runs on your on-premise hardware with zero cloud token egress.">
+                      <strong>Local Qwen4</strong>
+                      <code>Loopback inference</code>
+                    </button>
+                    <button type="button" class="mg-node" data-scope="Phone audio, transcripts, and business profiles stay on your on-prem box.">
+                      <strong>On-prem Voice</strong>
+                      <code>Local speech + LLM</code>
+                    </button>
+                  </div>
+                  <div class="mg-lan__pulse" aria-hidden="true"></div>
+                  <p class="hero__note" id="boundary-scope">Local SQLite stores prompts, files, and rendered artifacts.</p>
+                </div>
+
+                <div class="mg-cloud">
+                  <strong>Obrenna Cloud</strong>
+                  <code>0 prompts · 0 files · 0 tool results</code>
+                  <p class="hero__note">Optional website accounts and installer downloads only. Entra ID tokens stay with your tenant.</p>
+                </div>
               </div>
-            ))}
+              <p class="src__note">Clear limits: VPNs, endpoint patching, backups, and local MCP executables remain your organization’s responsibility.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="home-boundary home-wrap-section">
-        <div class="home-boundary-card">
-          <span class="home-boundary-badge"><Icon name="shield-check" size={24} strokeWidth={1.6} /></span>
-          <div class="home-boundary-inner">
-            <div class="home-boundary-eyebrow">The non-negotiable boundary</div>
-            <p>Your prompts, files, model outputs, MCP arguments and tool results remain in your organization's environment by default.</p>
+      <section id="sizing" class="offer reveal">
+        <div class="c-wrap offer__grid">
+          <div class="offer__copy">
+            <h2>On-premise hardware for your whole team.</h2>
+            <a class="key key--primary" href={routes.download}>Download Obrenna</a>
           </div>
-          <a class="home-boundary-cta" href={routes.privacy}>Review the data model →</a>
-        </div>
-      </section>
 
-      <section class="home-personas home-wrap-section">
-        <div class="home-wrap">
-          <div class="home-personas-head">
-            <h2>Private AI without the private-AI friction.</h2>
-            <p>Give every role the right level of control without turning everyone into an infrastructure expert.</p>
-          </div>
-          <div class="home-personas-rows">
-            {homePersonas.map((persona) => (
-              <div class="home-personas-row">
-                <span class="home-personas-num">{persona.num}</span>
-                <h3 class="home-personas-title">{persona.title}</h3>
-                <p class="home-personas-body">{persona.body}</p>
-                <a class="home-personas-link" href={persona.href}>{persona.label} →</a>
+          <div class="calc cut-l">
+            <div class="calc__top">
+              <label class="calc__label" for="team-size">Concurrent users</label>
+              <div class="calc__presets" role="group" aria-label="Concurrent user presets">
+                <button type="button" class="key key--sm preset-btn" data-users="6">6</button>
+                <button type="button" class="key key--sm preset-btn" data-users="12">12</button>
+                <button type="button" class="key key--sm preset-btn" data-users="24">24</button>
+                <button type="button" class="key key--sm preset-btn" data-users="48">48</button>
               </div>
-            ))}
+            </div>
+            <input id="team-size" class="calc__input cut-s num" type="number" min="1" max="120" value="6" />
+            <div class="calc__fig num" id="calc-hosts">1 machine</div>
+            <div class="calc__meter" id="calc-meter" aria-hidden="true"></div>
+            <p class="calc__note" id="calc-note">Recommended: 1 on-premise machine running Qwen4 for 6 concurrent users (1 machine per 6 concurrent users). $0 cloud token cost.</p>
           </div>
         </div>
       </section>
 
-      <section class="home-cta home-wrap-section">
-        <div class="home-wrap home-cta-inner">
-          <div class="home-cta-left">
-            <div class="home-cta-eyebrow">BUILD ON YOUR TERMS</div>
-            <h2>Useful AI that stays within your organization's control.</h2>
+      <section id="install" class="band reveal">
+        <div class="c-wrap band__grid">
+          <div class="band__copy">
+            <h2>Useful AI within your control.</h2>
           </div>
-          <div class="home-cta-right">
-            <a class="home-cta-btn" href={routes.contact}>Start a conversation →</a>
-            <a class="home-cta-link" href={routes.docs}>Explore documentation →</a>
+
+          <div class="band__actions">
+            <a class="key key--primary" href={routes.download}>Download Obrenna</a>
+            <a class="key" href={routes.contact}>Talk to sales</a>
+            <a class="key" href={routes.docs}>Explore docs</a>
           </div>
         </div>
       </section>
@@ -193,13 +306,535 @@ const homePersonas = [
 </BaseLayout>
 
 <script>
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduceMotion) {
-    document.querySelectorAll<HTMLVideoElement>(".home-hero-video video").forEach((video) => {
-      video.removeAttribute("autoplay");
-      video.removeAttribute("loop");
-      video.setAttribute("controls", "");
-      video.pause();
+  const isReducedMotion = () =>
+    document.documentElement.dataset.reduceMotion === "true" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ASCII-to-text bubble-up for hero headline
+  const heroTitle = document.getElementById("hero-title");
+  const asciiGlyphs = ["·", ":", ";", "+", "{", "}", "/", "\\", "#", "_"];
+  const charSpans: HTMLSpanElement[] = [];
+
+  const resolveHeroTitle = () => {
+    charSpans.forEach((span) => {
+      span.textContent = span.dataset.target || "";
+      span.classList.remove("is-ascii");
+    });
+  };
+
+  if (heroTitle && !isReducedMotion()) {
+    const lines = ["Put private AI", "to work."];
+    heroTitle.textContent = "";
+    lines.forEach((line, lineIdx) => {
+      for (const ch of line) {
+        if (ch === " ") {
+          heroTitle.appendChild(document.createTextNode(" "));
+        } else {
+          const span = document.createElement("span");
+          span.className = "h-char is-ascii";
+          span.dataset.target = ch;
+          span.textContent = asciiGlyphs[Math.floor(Math.random() * asciiGlyphs.length)];
+          heroTitle.appendChild(span);
+          charSpans.push(span);
+        }
+      }
+      if (lineIdx < lines.length - 1) heroTitle.appendChild(document.createElement("br"));
+    });
+
+    const start = performance.now();
+    const stepTitle = (now: number) => {
+      if (isReducedMotion()) {
+        resolveHeroTitle();
+        return;
+      }
+      const elapsed = now - start;
+      let allDone = true;
+      charSpans.forEach((span, i) => {
+        const resolveAt = 160 + i * 42;
+        if (elapsed >= resolveAt) {
+          if (span.classList.contains("is-ascii")) {
+            span.textContent = span.dataset.target || "";
+            span.classList.remove("is-ascii");
+          }
+        } else {
+          allDone = false;
+          if (Math.floor(elapsed / 70) !== Math.floor((elapsed - 16) / 70)) {
+            span.textContent = asciiGlyphs[(i + Math.floor(elapsed / 70)) % asciiGlyphs.length];
+          }
+        }
+      });
+      if (!allDone) requestAnimationFrame(stepTitle);
+    };
+    requestAnimationFrame(stepTitle);
+  }
+
+  // Workspace video sync with Reduce motion
+  const workspaceVideo = document.getElementById("workspace-video") as HTMLVideoElement | null;
+  const syncVideoMotion = () => {
+    if (!workspaceVideo) return;
+    if (isReducedMotion()) {
+      workspaceVideo.pause();
+      workspaceVideo.setAttribute("controls", "");
+    } else {
+      workspaceVideo.removeAttribute("controls");
+      workspaceVideo.play().catch(() => {});
+    }
+  };
+  syncVideoMotion();
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll<HTMLElement>(".cobalt-home .reveal");
+  const syncReveal = () => {
+    if (isReducedMotion()) {
+      revealEls.forEach((el) => el.classList.add("is-visible"));
+    }
+  };
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("is-visible");
+      });
+    },
+    { threshold: 0.08 }
+  );
+  revealEls.forEach((el) => revealObserver.observe(el));
+  syncReveal();
+
+  // Four-guarantee keycap tabs
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.cobalt-home [role="tab"][aria-controls]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('.cobalt-home [role="tabpanel"]'));
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      const targetId = tab.getAttribute("aria-controls");
+      panels.forEach((p) => {
+        p.hidden = p.id !== targetId;
+      });
+    });
+  });
+
+  // Tab 1: Grounded interactive pairing
+  const mgRows = document.querySelectorAll<HTMLElement>(".cobalt-home .mg-row");
+  const mgBars = document.querySelectorAll<HTMLElement>(".cobalt-home .mg-bar-item");
+  const mgWires = document.querySelectorAll<SVGPathElement>(".cobalt-home .mg-wire");
+  const setGroundedPair = (pair: string | undefined) => {
+    if (!pair) return;
+    mgRows.forEach((el) => el.classList.toggle("is-on", el.dataset.pair === pair));
+    mgBars.forEach((el) => el.classList.toggle("is-on", el.dataset.pair === pair));
+    mgWires.forEach((el) => el.classList.toggle("is-on", el.id === `gp${pair}`));
+  };
+  mgRows.forEach((el) => {
+    el.addEventListener("mouseenter", () => setGroundedPair(el.dataset.pair));
+    el.addEventListener("click", () => setGroundedPair(el.dataset.pair));
+  });
+
+  // Tab 2: Simulate chat burst
+  const burstBtn = document.getElementById("simulate-burst");
+  const queueBox = document.getElementById("mg-queue-box");
+  const codeLaneStat = document.getElementById("code-lane-stat");
+  burstBtn?.addEventListener("click", () => {
+    if (!queueBox || !codeLaneStat) return;
+    queueBox.classList.add("is-burst");
+    codeLaneStat.textContent = "Paused for chat";
+    setTimeout(() => {
+      queueBox.classList.remove("is-burst");
+      codeLaneStat.textContent = "Yields";
+    }, 1800);
+  });
+
+  // Tab 3: Guardrails simulator
+  const testBtn = document.getElementById("test-policy");
+  const policyCode = document.getElementById("policy-code") as HTMLSelectElement | null;
+  const policyMcp = document.getElementById("policy-mcp") as HTMLSelectElement | null;
+  const policyLog = document.getElementById("policy-log");
+  if (testBtn && policyCode && policyMcp && policyLog) {
+    testBtn.addEventListener("click", () => {
+      const ts = new Date().toTimeString().slice(0, 8);
+      const li = document.createElement("li");
+      if (policyCode.value === "blocked") {
+        li.innerHTML = `<code>${ts}</code> <span>code.edit</span> <code class="is-err">BLOCKED</code>`;
+      } else {
+        const mcpState = policyMcp.value === "every" ? "APPROVAL REQUIRED" : "ALLOWED";
+        const cls = policyMcp.value === "every" ? "is-warn" : "is-ok";
+        li.innerHTML = `<code>${ts}</code> <span>mcp.write</span> <code class="${cls}">${mcpState}</code>`;
+      }
+      policyLog.prepend(li);
+      while (policyLog.children.length > 5 && policyLog.lastElementChild) {
+        policyLog.lastElementChild.remove();
+      }
     });
   }
+
+  // Tab 4: Boundary node inspector
+  const boundaryNodes = document.querySelectorAll<HTMLElement>(".cobalt-home .mg-node");
+  const boundaryScope = document.getElementById("boundary-scope");
+  boundaryNodes.forEach((node) => {
+    const activate = () => {
+      boundaryNodes.forEach((n) => n.classList.toggle("is-on", n === node));
+      if (boundaryScope && node.dataset.scope) boundaryScope.textContent = node.dataset.scope;
+    };
+    node.addEventListener("mouseenter", activate);
+    node.addEventListener("click", activate);
+  });
+
+  // Team sizing estimator (1 machine per 6 concurrent users, Qwen4)
+  const teamInput = document.getElementById("team-size") as HTMLInputElement | null;
+  const calcHosts = document.getElementById("calc-hosts");
+  const calcMeter = document.getElementById("calc-meter");
+  const calcNote = document.getElementById("calc-note");
+  const updateEstimator = () => {
+    if (!teamInput || !calcHosts || !calcMeter || !calcNote) return;
+    const n = Math.max(1, Math.min(120, Number(teamInput.value) || 1));
+    const machines = Math.max(1, Math.ceil(n / 6));
+    const filled = Math.min(50, Math.max(4, Math.round((n / (machines * 6)) * 50)));
+    calcHosts.textContent = machines === 1 ? "1 machine" : `${machines} machines`;
+    calcMeter.textContent = "▎".repeat(filled) + "·".repeat(50 - filled);
+    calcNote.textContent = `Recommended: ${machines} on-premise ${machines === 1 ? "machine" : "machines"} running Qwen4 for ${n} concurrent users (1 machine per 6 concurrent users). $0 cloud token cost.`;
+  };
+  if (teamInput) {
+    teamInput.addEventListener("input", updateEstimator);
+    updateEstimator();
+  }
+  document.querySelectorAll<HTMLButtonElement>(".cobalt-home .preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!teamInput) return;
+      teamInput.value = btn.dataset.users || "6";
+      updateEstimator();
+    });
+  });
+
+  // ASCII Sprout Code-Growth & Vine Fields (no rectangular text cutout, click-to-sprout)
+  const rootEl = document.querySelector<HTMLElement>(".cobalt-home");
+  const readCssVar = (name: string) =>
+    rootEl ? getComputedStyle(rootEl).getPropertyValue(name).trim() : "";
+
+  type ClickShoot = { col: number; row: number; born: number };
+  type Zone = { c0: number; c1: number; r0: number; r1: number };
+  const fieldControllers: Array<{ redraw: () => void }> = [];
+
+  const setupField = (canvasId: string, mode: "hero" | "wire" | "dark") => {
+    const canvas = document.getElementById(canvasId) as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const cellW = 8;
+    const cellH = 16;
+    const ambientChars = [" ", " ", "·", ":", ";", "+", "{", "}"];
+    const pointer = { col: -999, row: -999, active: false };
+    const clickShoots: ClickShoot[] = [];
+
+    let cols = 0;
+    let rows = 0;
+    let frame = isReducedMotion() ? 160 : 0;
+    let visible = true;
+    let legendZone: Zone | null = null;
+
+    const updateLegendZone = () => {
+      if (mode !== "hero") {
+        legendZone = null;
+        return;
+      }
+      const el = document.querySelector(".cobalt-home .legend");
+      if (!el) return;
+      const cRect = canvas.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      legendZone = {
+        c0: Math.floor((r.left - cRect.left) / cellW) - 1,
+        c1: Math.ceil((r.right - cRect.left) / cellW) + 1,
+        r0: Math.floor((r.top - cRect.top) / cellH) - 1,
+        r1: Math.ceil((r.bottom - cRect.top) / cellH) + 1,
+      };
+    };
+
+    const inLegend = (c: number, r: number) =>
+      !!legendZone && c >= legendZone.c0 && c <= legendZone.c1 && r >= legendZone.r0 && r <= legendZone.r1;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(rect.width / cellW);
+      rows = Math.ceil(rect.height / cellH);
+      updateLegendZone();
+    };
+
+    if (mode === "hero") {
+      const heroEl = canvas.closest(".hero");
+      if (heroEl) {
+        heroEl.addEventListener("pointermove", (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const me = e as PointerEvent;
+          pointer.col = Math.floor((me.clientX - rect.left) / cellW);
+          pointer.row = Math.floor((me.clientY - rect.top) / cellH);
+          pointer.active = true;
+        });
+        heroEl.addEventListener("pointerleave", () => {
+          pointer.active = false;
+        });
+        heroEl.addEventListener("click", (e) => {
+          if (isReducedMotion()) return;
+          const target = e.target as HTMLElement | null;
+          if (target?.closest("a, button, .legend")) return;
+          const rect = canvas.getBoundingClientRect();
+          const me = e as MouseEvent;
+          clickShoots.push({
+            col: Math.floor((me.clientX - rect.left) / cellW),
+            row: Math.floor((me.clientY - rect.top) / cellH),
+            born: frame,
+          });
+          if (clickShoots.length > 6) clickShoots.shift();
+        });
+      }
+    }
+
+    const drawChar = (ch: string, c: number, r: number, color: string, skipLegend = false) => {
+      if (c < 0 || c >= cols || r < 0 || r >= rows) return;
+      if (skipLegend && inLegend(c, r)) return;
+      const dist = pointer.active ? Math.hypot(c - pointer.col, (r - pointer.row) * 2) : 99;
+      ctx.fillStyle = dist < 7 ? readCssVar("--color-accent") : color;
+      ctx.fillText(ch, c * cellW, r * cellH);
+    };
+
+    const drawToken = (text: string, startCol: number, row: number, progress: number, color: string) => {
+      if (progress <= 0) return;
+      const count = Math.floor(text.length * Math.min(1, progress));
+      for (let i = 0; i < count; i++) {
+        drawChar(text[i], startCol + i, row, color, true);
+      }
+    };
+
+    const drawShoot = (
+      rootCol: number,
+      baseRow: number,
+      height: number,
+      cycle: number,
+      c2: string,
+      c3: string,
+      accent: string,
+      labels: [string, string]
+    ) => {
+      const grown = Math.floor(height * Math.min(1, cycle * 1.4));
+      for (let i = -3; i <= 3; i++) drawChar("═", rootCol + i, baseRow, c2, true);
+      drawChar("┴", rootCol, baseRow, c3, true);
+      for (let s = 1; s <= grown; s++) {
+        const r = baseRow - s;
+        const dx = Math.round(Math.sin((s / height) * Math.PI) * 1);
+        drawChar(dx ? "╭" : "│", rootCol + dx, r, c3, true);
+      }
+      if (grown >= height && cycle > 0.45) {
+        const p = (cycle - 0.45) / 0.55;
+        drawChar("├", rootCol, baseRow - Math.floor(height * 0.6), c3, true);
+        drawToken(labels[0], rootCol + 2, baseRow - Math.floor(height * 0.6), p, c3);
+        drawChar("╭", rootCol, baseRow - height, accent, true);
+        drawToken(labels[1], rootCol + 2, baseRow - height, p, accent);
+      }
+    };
+
+    const drawHeroSprout = () => {
+      const c1 = readCssVar("--color-glyph-1");
+      const c2 = readCssVar("--color-glyph-2");
+      const c3 = readCssVar("--color-glyph-3");
+      const c4 = readCssVar("--color-glyph-4");
+      const accent = readCssVar("--color-accent-2");
+      const reduced = isReducedMotion();
+
+      // Uniform full-screen syntax field with zero rectangular cutout
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (inLegend(c, r)) continue;
+          const wave = Math.sin((c - frame * 0.09) * 0.19 + r * 0.48) + Math.cos((c + r * 0.65) * 0.13);
+          const idx = Math.floor(((wave + 2) / 4) * ambientChars.length);
+          const ch = ambientChars[Math.max(0, Math.min(ambientChars.length - 1, idx))];
+          if (ch !== " ") drawChar(ch, c, r, idx > 5 ? c2 : c1);
+        }
+      }
+
+      if (cols < 50 || rows < 18) return;
+
+      // Smooth ping-pong growth: grow -> hold -> reverse shrink -> brief rest
+      const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+      const easeInOutQuad = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+      let cycle = 1;
+      if (!reduced) {
+        const t = frame % 360;
+        if (t < 130) cycle = easeOutCubic(t / 130);
+        else if (t < 210) cycle = 1;
+        else if (t < 330) cycle = 1 - easeInOutQuad((t - 210) / 120);
+        else cycle = 0;
+      }
+
+      const rootCol = Math.floor(cols * 0.71);
+      const maxBase = legendZone ? legendZone.r0 - 2 : rows - 3;
+      const baseRow = Math.max(14, Math.min(rows - 3, maxBase));
+      const stemHeight = Math.min(14, Math.max(9, baseRow - 3));
+
+      drawShoot(Math.max(3, Math.floor(cols * 0.04)), rows - 3, 7, cycle, c2, c3, accent, ["mcp()", "local"]);
+      drawShoot(Math.min(cols - 14, Math.floor(cols * 0.91)), Math.max(10, Math.floor(rows * 0.38)), 7, cycle, c2, c3, accent, ["{v1}", "ok"]);
+
+      // Click-to-sprout user shoots (grow -> hold -> reverse shrink -> prune)
+      for (let i = clickShoots.length - 1; i >= 0; i--) {
+        const s = clickShoots[i];
+        const elapsed = frame - s.born;
+        if (elapsed >= 180) {
+          clickShoots.splice(i, 1);
+          continue;
+        }
+        let sCycle = 1;
+        if (elapsed < 45) sCycle = easeOutCubic(elapsed / 45);
+        else if (elapsed < 135) sCycle = 1;
+        else sCycle = 1 - easeInOutQuad((elapsed - 135) / 45);
+        drawShoot(s.col, s.row, 6, sCycle, c2, c3, accent, ["sprout()", "verified"]);
+      }
+
+      const soilSpan = 13;
+      for (let i = -soilSpan; i <= soilSpan; i++) drawChar("═", rootCol + i, baseRow, c2, true);
+      drawChar("┴", rootCol, baseRow, c3, true);
+
+      const grownSteps = Math.floor(stemHeight * Math.min(1, cycle * 1.35));
+      const stemX = (step: number) => rootCol + Math.round(Math.sin((step / stemHeight) * Math.PI * 1.25) * -1.4);
+
+      for (let s = 1; s <= grownSteps; s++) {
+        const r = baseRow - s;
+        const x = stemX(s);
+        const prevX = stemX(s - 1);
+        const ch = x < prevX ? "╮" : x > prevX ? "╭" : "│";
+        drawChar(ch, x, r, c3, true);
+      }
+
+      const b1Step = Math.floor(stemHeight * 0.28);
+      if (grownSteps >= b1Step) {
+        const b1Prog = Math.min(1, (cycle - 0.18) / 0.28);
+        const b1Row = baseRow - b1Step;
+        const b1X = stemX(b1Step);
+        drawChar("┤", b1X, b1Row, c3, true);
+        const arm = Math.floor(5 * Math.max(0, b1Prog));
+        for (let k = 1; k <= arm; k++) drawChar("─", b1X - k, b1Row, c2, true);
+        if (b1Prog > 0.35) {
+          drawChar("┌", b1X - 5, b1Row - 1, c2, true);
+          drawChar("├", b1X - 5, b1Row, c2, true);
+          drawChar("└", b1X - 5, b1Row + 1, c2, true);
+          drawToken("obrenna-server", b1X - 20, b1Row - 1, (b1Prog - 0.35) / 0.65, c3);
+          drawToken("LAN :8787", b1X - 15, b1Row, (b1Prog - 0.45) / 0.55, c2);
+          drawToken("qwen4:local", b1X - 17, b1Row + 1, (b1Prog - 0.55) / 0.45, c2);
+        }
+      }
+
+      const b2Step = Math.floor(stemHeight * 0.58);
+      if (grownSteps >= b2Step) {
+        const b2Prog = Math.min(1, (cycle - 0.38) / 0.3);
+        const b2Row = baseRow - b2Step;
+        const b2X = stemX(b2Step);
+        drawChar("├", b2X, b2Row, c4, true);
+        const arm = Math.floor(4 * Math.max(0, b2Prog));
+        for (let k = 1; k <= arm; k++) drawChar("─", b2X + k, b2Row, c3, true);
+        if (b2Prog > 0.3) {
+          drawChar("┌", b2X + 4, b2Row - 1, c3, true);
+          drawChar("┤", b2X + 4, b2Row, c3, true);
+          drawChar("└", b2X + 4, b2Row + 1, c3, true);
+          drawToken("erp.renewals()", b2X + 6, b2Row - 1, (b2Prog - 0.3) / 0.7, c3);
+          drawToken("schema.validate()", b2X + 6, b2Row, (b2Prog - 0.42) / 0.58, c4);
+          drawToken("dashboard/v1", b2X + 6, b2Row + 1, (b2Prog - 0.55) / 0.45, accent);
+        }
+      }
+
+      const b3Step = stemHeight;
+      if (grownSteps >= b3Step) {
+        const b3Prog = Math.min(1, (cycle - 0.6) / 0.35);
+        const b3Row = baseRow - b3Step;
+        const b3X = stemX(b3Step);
+        drawChar("╭", b3X, b3Row, accent, true);
+        const arm = Math.floor(4 * Math.max(0, b3Prog));
+        for (let k = 1; k <= arm; k++) drawChar("─", b3X + k, b3Row, c4, true);
+        if (b3Prog > 0.25) {
+          drawChar("┌", b3X + 4, b3Row - 1, c4, true);
+          drawChar("┤", b3X + 4, b3Row, c4, true);
+          drawChar("└", b3X + 4, b3Row + 1, c4, true);
+          drawToken("code.patch()", b3X + 6, b3Row - 1, (b3Prog - 0.25) / 0.75, accent);
+          drawToken("voice.answer()", b3X + 6, b3Row, (b3Prog - 0.4) / 0.6, c4);
+          drawToken("48/48 grounded", b3X + 6, b3Row + 1, (b3Prog - 0.55) / 0.45, accent);
+        }
+      }
+    };
+
+    const drawWireVine = () => {
+      const c2 = readCssVar("--color-glyph-2");
+      const accent = readCssVar("--color-accent-2");
+      const pattern = "──┬── obrenna-server ──┼── schema.validate() ──┬── dashboard/v1 ──┴── ";
+      const offset = isReducedMotion() ? 0 : Math.floor(frame * 0.25) % pattern.length;
+      for (let c = 0; c < cols; c++) {
+        const ch = pattern[(c + offset) % pattern.length];
+        const isNode = ch === "┬" || ch === "┼" || ch === "┴";
+        drawChar(ch, c, 0, isNode ? accent : c2);
+      }
+    };
+
+    const drawDarkField = () => {
+      const c1 = readCssVar("--color-graphite-glyph-1");
+      const c2 = readCssVar("--color-graphite-glyph-2");
+      const c3 = readCssVar("--color-graphite-glyph-3");
+      const ramp = [" ", ".", ":", "-", "=", "+"];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const wave = Math.sin((c - frame * 0.2) * 0.16 + r * 0.45) + Math.cos((c + r) * 0.12);
+          const idx = Math.floor(((wave + 2) / 4) * ramp.length);
+          const ch = ramp[Math.max(0, Math.min(ramp.length - 1, idx))];
+          if (ch !== " ") drawChar(ch, c, r, idx > 4 ? c3 : idx > 2 ? c2 : c1);
+        }
+      }
+    };
+
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.font = `12px ${readCssVar("--font-outlier")}`;
+      ctx.textBaseline = "top";
+      if (mode === "hero") drawHeroSprout();
+      else if (mode === "wire") drawWireVine();
+      else drawDarkField();
+    };
+
+    resize();
+    draw();
+    window.addEventListener("resize", () => {
+      resize();
+      draw();
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+    });
+    io.observe(canvas);
+
+    let last = 0;
+    const tick = (now: number) => {
+      if (!isReducedMotion() && visible && now - last >= 33) {
+        frame += 1;
+        draw();
+        last = now;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    fieldControllers.push({
+      redraw: () => {
+        if (isReducedMotion()) frame = 160;
+        draw();
+      },
+    });
+  };
+
+  setupField("hero-field", "hero");
+  setupField("wire-field", "wire");
+  setupField("rp-field", "dark");
+
+  window.addEventListener("obrenna:motion-change", () => {
+    if (isReducedMotion()) resolveHeroTitle();
+    syncVideoMotion();
+    syncReveal();
+    fieldControllers.forEach((ctrl) => ctrl.redraw());
+  });
 </script>
